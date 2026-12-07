@@ -12,6 +12,7 @@ sebastian = np.array([1, 2, 1, 0, 0, -1, 1, -2, 0, 1])
 true_gustavs = [2, 0, 1, 0, -1, 2, 1, -2, 1, 1]
 
 scores = [lasse, nikita, sebastian, pranav, gustavs]
+names = ["Lasse", "Nikita", "Sebastian", "Pranav", "Gustavs"]
 
 true_scores = [lasse, nikita, sebastian, pranav, true_gustavs]
 
@@ -36,30 +37,35 @@ angles = []
 for i in range(len(scores_5)):
     angles.append(angle_between(scores_5[-1], scores_5[i]))
 
+# for full vecs
+
 def typical_finder_classic(mean, true_scores):
     min = 200
-    closest = np.array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+    closest = 'sigma'
     for i in range(len(scores)):
         between = angle_between(mean, true_scores[i])
         if (between < min):
             min = between
             closest = true_scores[i]
-    return closest
+            closest_name = names[i]
+    return closest, closest_name
 
 def extreme_finder_classic(mean, true_scores):
     max = 0
-    extreme = np.array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+    extreme = 'sigma'
     for i in range(len(scores)):
         between = angle_between(mean, true_scores[i])
         if (between > max):
             max = between
             extreme = true_scores[i]
-    return extreme
+            extreme_name = names[i]
+    return extreme, extreme_name
 
 mean_mini = np.array(scores_5).mean(axis=0)
 
 print('mean mini vec= ', mean_mini)
 
+# for the half finished vecs
 def typical_finder_mini(mean, true_scores):
     min = 200
     closest = np.array([0, 0, 0, 0, 0])
@@ -68,7 +74,8 @@ def typical_finder_mini(mean, true_scores):
         if (between < min):
             min = between
             closest = true_scores[i]
-    return closest
+            closest_name = names[i]
+    return closest, closest_name
 
 def extreme_finder_mini(mean, true_scores):
     max = 0
@@ -78,15 +85,18 @@ def extreme_finder_mini(mean, true_scores):
         if (between > max):
             max = between
             extreme = true_scores[i]
-    return extreme
+            extreme_name = names[i]
+    return extreme, extreme_name
 
-print('Yo closest vec for unknown vecs is ', typical_finder_mini(mean_mini, scores_5))
+closest_mini, closest_name_mini = typical_finder_mini(mean_mini, scores_5)
+closest_classic, closest_name_classic = typical_finder_classic(mean_classic, true_scores)
+extreme_mini, extreme_name_mini = extreme_finder_mini(mean_mini, scores_5)
+extreme_classic, extreme_name_classic = extreme_finder_classic(mean_classic, true_scores)
 
-print('Yo closest vec for full vecs is ', typical_finder_classic(mean_classic, true_scores))
-
-print('Yo most extreme vec for unknown vecs is ', extreme_finder_mini(mean_mini, scores_5))
-
-print('Yo most extreme vec for full vecs is ', extreme_finder_classic(mean_classic, true_scores))
+print('Yo closest vec for unknown vecs is', closest_name_mini, closest_mini)
+print('Yo closest vec for full vecs is', closest_name_classic, closest_classic)
+print('Yo most extreme vec for unknown vecs is', extreme_name_mini, extreme_mini)
+print('Yo most extreme vec for full vecs is', extreme_name_classic, extreme_classic)
 
 #end of Gustav's bullshit -------
 
