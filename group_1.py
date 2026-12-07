@@ -9,11 +9,19 @@ gustavs = np.array([2, 0, 1, 0, -1, nan, nan, nan, nan, nan])
 nikita = np.array([1, 0, 0, 2, -2, 2, 2, -2, -1, 2])
 pranav = np.array([0, 1, 0, -1, -1, 0, 1, -2, 2, 2])
 sebastian = np.array([1, 2, 1, 0, 0, -1, 1, -2, 0, 1])
+true_gustavs = [2, 0, 1, 0, -1, 2, 1, -2, 1, 1]
 
 scores = [lasse, nikita, sebastian, pranav, gustavs]
 
+true_scores = [lasse, nikita, sebastian, pranav, true_gustavs]
+
 scores_5 = [s[0:5] for s in [lasse, nikita, sebastian, pranav, gustavs]]
 
+#Gustav's bullshit -------
+vectors_classic = np.array([lasse, true_gustavs, nikita, pranav, sebastian])
+mean_classic = vectors_classic.mean(axis=0)
+
+print('mean full vec= ', mean_classic)
 
 def angle_between(v1, v2):
     dot_product = np.dot(v1, v2)
@@ -28,6 +36,59 @@ angles = []
 for i in range(len(scores_5)):
     angles.append(angle_between(scores_5[-1], scores_5[i]))
 
+def typical_finder_classic(mean, true_scores):
+    min = 200
+    closest = np.array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+    for i in range(len(scores)):
+        between = angle_between(mean, true_scores[i])
+        if (between < min):
+            min = between
+            closest = true_scores[i]
+    return closest
+
+def extreme_finder_classic(mean, true_scores):
+    max = 0
+    extreme = np.array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+    for i in range(len(scores)):
+        between = angle_between(mean, true_scores[i])
+        if (between > max):
+            max = between
+            extreme = true_scores[i]
+    return extreme
+
+mean_mini = np.array(scores_5).mean(axis=0)
+
+print('mean mini vec= ', mean_mini)
+
+def typical_finder_mini(mean, true_scores):
+    min = 200
+    closest = np.array([0, 0, 0, 0, 0])
+    for i in range(len(scores)):
+        between = angle_between(mean, true_scores[i])
+        if (between < min):
+            min = between
+            closest = true_scores[i]
+    return closest
+
+def extreme_finder_mini(mean, true_scores):
+    max = 0
+    extreme = np.array([0, 0, 0, 0, 0])
+    for i in range(len(scores)):
+        between = angle_between(mean, true_scores[i])
+        if (between > max):
+            max = between
+            extreme = true_scores[i]
+    return extreme
+
+print('Yo closest vec for unknown vecs is ', typical_finder_mini(mean_mini, scores_5))
+
+print('Yo closest vec for full vecs is ', typical_finder_classic(mean_classic, true_scores))
+
+print('Yo most extreme vec for unknown vecs is ', extreme_finder_mini(mean_mini, scores_5))
+
+print('Yo most extreme vec for full vecs is ', extreme_finder_classic(mean_classic, true_scores))
+
+#end of Gustav's bullshit -------
 
 weights = []
 angles_weights = angles[:-1]
@@ -49,7 +110,7 @@ indexes = [5, 6, 7, 8, 9]
 for i in indexes:
     gustavs[i] = round(lasse[i] * weights[0] + nikita[i] * weights[1] + sebastian[i] * weights[2] + pranav[i] * weights[3])
 
-print(str(gustavs))
+print('Estimated vector = ', str(gustavs))
 
 
 names = ["Lasse", "Nikita", "Sebastian", "Pranav", "Gustavs"]
