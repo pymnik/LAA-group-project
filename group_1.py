@@ -2,19 +2,18 @@ import numpy as np
 import numpy.linalg as la
 import matplotlib.pyplot as plt
 
-a,b,c,d,e = 99999
+nan = np.nan
 
-lasse = np.transpose(np.array([[1.7, 1.9, -1.2, 2, -1.6, -2, 1.6, 2, 0.2, -1.1]]))
-gustavs = np.transpose(np.array([[0.5, -1, 0.7, -0.5, 0, -2, 1, 1.3, 0.8, -1.5]]))
-nikita = np.transpose(np.array([[-0.5, 1.4, -1.3, 0.2, 0.9, -1.9, 1.6, -1.4, -0.5, -0.8]]))
-parnav = np.transpose(np.array([[0.5, 1.3, 1.5, 0, 1.7, -1.5, -0.5, 2, 1, -2]]))
-sebastian = np.transpose(np.array([[2, a, 0, b, 1, c, -1, d, -1.7, e]]))
+lasse = np.array([2, -1, -2, -1, 0, 0, 2, -1, 1, 0])
+gustavs = np.array([2, 0, 1, 0, -1, nan, nan, nan, nan, nan])
+nikita = np.array([1, 0, 0, 2, -2, 2, 2, -2, -1, 2])
+pranav = np.array([0, 1, 0, -1, -1, 0, 1, -2, 2, 2])
+sebastian = np.array([1, 2, 1, 0, 0, -1, 1, -2, 0, 1])
 
-scores = [lasse, gustavs, nikita, parnav, sebastian]
+scores = [lasse, nikita, sebastian, pranav, gustavs]
 
-origin = np.array([[2, 0, 0, 0, 0, 0, 0, 0, 0, 0]])
-origin_5 = np.array([[2, 0, 0, 0, 0]])
-scores_5 = [s[::2, :] for s in [lasse, gustavs, nikita, parnav, sebastian]]
+scores_5 = [s[0:5] for s in [lasse, nikita, sebastian, pranav, gustavs]]
+
 
 def angle_between(v1, v2):
     dot_product = np.dot(v1, v2)
@@ -27,7 +26,7 @@ def angle_between(v1, v2):
 
 angles = []
 for i in range(len(scores_5)):
-    angles.append(angle_between(origin_5, scores_5[i]))
+    angles.append(angle_between(scores_5[-1], scores_5[i]))
 
 
 weights = []
@@ -35,8 +34,8 @@ angles_weights = angles[:-1]
 
 for i in range(len(angles_weights)):
     max_angle = max(angles_weights)
-    seb_angle = angles[-1]
-    delta = max_angle - seb_angle
+    sec_angle = angles[-1]
+    delta = max_angle - sec_angle
     intermediate = []
     for j in range(len(angles_weights)):
         intermediate.append((angles_weights[j] - max_angle)/(delta))
@@ -45,24 +44,17 @@ for i in range(len(angles_weights)):
         intermediate[j] = intermediate[j]/sum
     weights.append(intermediate[i])
 
-print("Weights:", weights)
-print("sum:", np.sum(weights))
-
-
-indexes = [1,3,5,7,9]
+indexes = [5, 6, 7, 8, 9]
 
 for i in indexes:
-    sebastian[i] = lasse[i] * weights[0] + gustavs[i] * weights[1] + nikita[i] * weights[2] + parnav[i] * weights[3]
+    gustavs[i] = round(lasse[i] * weights[0] + nikita[i] * weights[1] + sebastian[i] * weights[2] + pranav[i] * weights[3])
 
-print(str(sebastian))
+print(str(gustavs))
 
 
-names = ["Lasse", "Gustavs", "Nikita", "Parnav", "Sebastian"]
+names = ["Lasse", "Nikita", "Sebastian", "Pranav", "Gustavs"]
 
 fig, ax = plt.subplots(figsize=(6, 6))
-
-# Reference vector along the x-axis
-ax.plot([0, 2], [0, 0], "k--", linewidth=1.5, label="Reference (2, 0)")
 
 for name, deg in zip(names, angles):
     deg = float(np.squeeze(deg))
@@ -79,6 +71,6 @@ ax.set_aspect("equal")
 ax.grid(True, alpha=0.3)
 ax.set_xlabel("x")
 ax.set_ylabel("y")
-ax.set_title("Angle to reference vector")
+ax.set_title("Angle to Gustavs vector")
 ax.legend(loc="lower right", fontsize=8)
 plt.show()
